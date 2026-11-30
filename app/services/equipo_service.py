@@ -1,3 +1,4 @@
+from math import isfinite
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 from app.database import SessionLocal, registrar_modelos
@@ -9,19 +10,19 @@ from app.factories.equipo_factory import BalonFactory, RaquetaFactory, EquipoGen
 registrar_modelos()
 
 
-def _validar_datos(nombre, precio_diario, stock_total):
+def _validar_datos(nombre, precio_diario, stock_total, nombre_obligatorio=True):
     nombre = (nombre or "").strip()
-    if not nombre:
+    if nombre_obligatorio and not nombre:
         raise DatosInvalidosError("El nombre del equipo es obligatorio.")
     try:
         precio_diario = float(precio_diario)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise DatosInvalidosError("El precio diario debe ser un número.") from None
-    if precio_diario <= 0:
-        raise DatosInvalidosError("El precio diario debe ser mayor que 0.")
+    if not isfinite(precio_diario) or precio_diario <= 0:
+        raise DatosInvalidosError("El precio diario debe ser un número finito mayor que 0.")
     try:
-        stock_total = int(stock_total)
-    except (TypeError, ValueError):
+        stock_total = int(str(stock_total).strip())
+    except (TypeError, ValueError, OverflowError):
         raise DatosInvalidosError("El stock total debe ser un número entero.") from None
     if stock_total < 0:
         raise DatosInvalidosError("El stock total no puede ser negativo.")
@@ -40,7 +41,7 @@ def _seleccionar_fabrica(nombre_categoria):
 
 def crear_equipo(nombre, categoria_id, precio_diario, stock_total):
     nombre, precio_diario, stock_total = _validar_datos(
-        nombre, precio_diario, stock_total
+        nombre, precio_diario, stock_total, nombre_obligatorio=False
     )
 
     with SessionLocal() as session:
@@ -57,6 +58,9 @@ def crear_equipo(nombre, categoria_id, precio_diario, stock_total):
             precio_diario=precio_diario,
             stock_total=stock_total,
         )
+
+        if not equipo.nombre:
+            raise DatosInvalidosError("El nombre del equipo es obligatorio.")
 
         try:
             session.add(equipo)
@@ -115,7 +119,11 @@ def actualizar_equipo(equipo_id, nombre, categoria_id, precio_diario, stock_tota
         equipo.stock_total = stock_total
         equipo.stock_disponible = stock_total - arrendadas
 
-        session.commit()
+        try:
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
         return equipo
 
 
@@ -131,5 +139,9 @@ def eliminar_equipo(equipo_id):
                 f"{len(equipo.arriendos)} arriendo(s) asociado(s)."
             )
 
-        session.delete(equipo)
-        session.commit()
+        try:
+            session.delete(equipo)
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
