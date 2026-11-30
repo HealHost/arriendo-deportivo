@@ -10,27 +10,20 @@ from app.factories.equipo_factory import BalonFactory, RaquetaFactory, EquipoGen
 registrar_modelos()
 
 
-def _validar_datos(
-    nombre, precio_diario, stock_total, nombre_obligatorio=True
-):
+def _validar_datos(nombre, precio_diario, stock_total, nombre_obligatorio=True):
     nombre = (nombre or "").strip()
-
     if nombre_obligatorio and not nombre:
         raise DatosInvalidosError("El nombre del equipo es obligatorio.")
-
     try:
         precio_diario = float(precio_diario)
     except (TypeError, ValueError, OverflowError):
         raise DatosInvalidosError("El precio diario debe ser un número.") from None
-
     if not isfinite(precio_diario) or precio_diario <= 0:
         raise DatosInvalidosError("El precio diario debe ser un número finito mayor que 0.")
-
     try:
         stock_total = int(str(stock_total).strip())
     except (TypeError, ValueError, OverflowError):
         raise DatosInvalidosError("El stock total debe ser un número entero.") from None
-
     if stock_total < 0:
         raise DatosInvalidosError("El stock total no puede ser negativo.")
 
@@ -39,22 +32,16 @@ def _validar_datos(
 
 def _seleccionar_fabrica(nombre_categoria):
     nombre_categoria = nombre_categoria.strip().lower()
-
     if nombre_categoria in ("balón", "balones", "balon"):
         return BalonFactory()
-
     if nombre_categoria in ("raqueta", "raquetas"):
         return RaquetaFactory()
-
     return EquipoGenericoFactory()
 
 
 def crear_equipo(nombre, categoria_id, precio_diario, stock_total):
     nombre, precio_diario, stock_total = _validar_datos(
-        nombre,
-        precio_diario,
-        stock_total,
-        nombre_obligatorio=False,
+        nombre, precio_diario, stock_total, nombre_obligatorio=False
     )
 
     with SessionLocal() as session:
@@ -87,31 +74,22 @@ def crear_equipo(nombre, categoria_id, precio_diario, stock_total):
 
 def listar_equipos(solo_disponibles=False):
     consulta = (
-        select(Equipo)
-        .options(joinedload(Equipo.categoria))
-        .order_by(Equipo.nombre)
+        select(Equipo).options(joinedload(Equipo.categoria)).order_by(Equipo.nombre)
     )
 
     if solo_disponibles:
         consulta = consulta.where(Equipo.stock_disponible > 0)
-
     with SessionLocal() as session:
         return list(session.scalars(consulta))
 
 
 def obtener_equipo(equipo_id):
-    consulta = (
-        select(Equipo)
-        .options(joinedload(Equipo.categoria))
-        .where(Equipo.id == equipo_id)
-    )
-
+    consulta = (select(Equipo).options(joinedload(Equipo.categoria)).where(Equipo.id == equipo_id))
     with SessionLocal() as session:
         equipo = session.scalars(consulta).first()
 
         if equipo is None:
             raise RegistroNoEncontradoError("El equipo seleccionado no existe.")
-
         return equipo
 
 
@@ -124,11 +102,11 @@ def actualizar_equipo(equipo_id, nombre, categoria_id, precio_diario, stock_tota
         equipo = session.get(Equipo, equipo_id)
         if equipo is None:
             raise RegistroNoEncontradoError("El equipo no existe.")
+
         if session.get(Categoria, categoria_id) is None:
             raise RegistroNoEncontradoError("La categoría seleccionada no existe.")
 
         arrendadas = equipo.stock_total - equipo.stock_disponible
-
         if stock_total < arrendadas:
             raise DatosInvalidosError(
                 f"El stock total no puede ser menor a {arrendadas}, "
@@ -146,7 +124,6 @@ def actualizar_equipo(equipo_id, nombre, categoria_id, precio_diario, stock_tota
         except Exception:
             session.rollback()
             raise
-
         return equipo
 
 

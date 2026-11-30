@@ -5,10 +5,8 @@ uv.lock
 __pycache__/
 *.pyc
 *.pyo
-
 .venv/
 venv/
-
 data/*.db
 data/*.db-journal
 data/*.db-wal
