@@ -23,12 +23,13 @@ class VentanaPrincipal(tk.Tk):
 
         #Creamos los frames y los guardamos en atributos para poder
         #refrescarlos después desde _al_cambiar_pestana.
+        self._frame_arriendos = FrameArriendos(self._notebook)
         self._frame_graficos = FrameGraficos(self._notebook)
 
         self._notebook.add(FrameCategorias(self._notebook), text="Categorías")
         self._notebook.add(FrameEquipos(self._notebook), text="Equipos")
         self._notebook.add(FrameClientes(self._notebook), text="Clientes")
-        self._notebook.add(FrameArriendos(self._notebook), text="Arriendos")
+        self._notebook.add(self._frame_arriendos, text="Arriendos")
         self._notebook.add(FrameConsultas(self._notebook), text="Consultas")
         self._notebook.add(self._frame_graficos, text="Estadísticas")
 
@@ -38,5 +39,7 @@ class VentanaPrincipal(tk.Tk):
     def _al_cambiar_pestana(self, evento=None):
 
         pestana_actual = self._notebook.nametowidget(self._notebook.select())
-        if pestana_actual is self._frame_graficos:
+        if pestana_actual is self._frame_arriendos:
+            pestana_actual.refrescar()
+        elif pestana_actual is self._frame_graficos:
             pestana_actual.actualizar()
