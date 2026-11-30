@@ -132,6 +132,14 @@ class FrameArriendos(ttk.Frame):
         self._combo_equipo.configure(values=list(self._equipos))
         self._combo_cliente.configure(values=list(self._clientes))
 
+    def refrescar(self):
+        self._cargar_combos()
+        self._cargar_tabla()
+        if self._var_equipo.get() not in self._equipos:
+            self._var_equipo.set("")
+        if self._var_cliente.get() not in self._clientes:
+            self._var_cliente.set("")
+
     #Vuelve a llenar la tabla según el filtro de estado elegido.
     def _cargar_tabla(self):
         self.tabla.delete(*self.tabla.get_children())
