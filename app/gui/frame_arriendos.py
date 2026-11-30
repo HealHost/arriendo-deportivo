@@ -52,8 +52,19 @@ class FrameArriendos(ttk.Frame):
         marco.columnconfigure(1, weight=1)
 
         #El usuario solo elige de la lista.
-        self._combo_equipo = ttk.Combobox(marco, textvariable=self._var_equipo, state="readonly")
-        self._combo_cliente = ttk.Combobox(marco, textvariable=self._var_cliente, state="readonly")
+        self._combo_equipo = ttk.Combobox(
+            marco,
+            textvariable=self._var_equipo,
+            state="readonly",
+            postcommand=self._cargar_combos,
+        )
+
+        self._combo_cliente = ttk.Combobox(
+            marco,
+            textvariable=self._var_cliente,
+            state="readonly",
+            postcommand=self._cargar_combos,
+        )
 
         campos = [
             ("Equipo:", self._combo_equipo),
