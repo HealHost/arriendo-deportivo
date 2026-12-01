@@ -95,10 +95,6 @@ class FrameEquipos(ttk.Frame):
             command=self.refrescar,
         ).pack(side="left")
 
-        ttk.Button(
-            filtros, text="Refrescar", command=self.refrescar
-        ).pack(side="right")
-
         contenedor = ttk.Frame(self)
         contenedor.pack(fill="both", expand=True, pady=(10, 0))
 

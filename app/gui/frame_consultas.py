@@ -38,13 +38,6 @@ class FrameConsultas(ttk.Frame):
             command=self.mostrar_historial,
         ).pack(side="left", padx=5)
 
-        ttk.Button(
-            botones,
-            text="Refrescar",
-            command=self.refrescar,
-        ).pack(side="right", padx=5)
-
-
     def _crear_tabla(self):
         self.titulo = ttk.Label(
             self, text="", font=("Arial", 12, "bold")
